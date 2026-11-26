@@ -9,9 +9,11 @@ validator and behavioral activation tests.
 from __future__ import annotations
 
 import argparse
+import os
 import re
 import sys
-from pathlib import Path
+from collections.abc import Iterator
+from pathlib import Path, PureWindowsPath
 from urllib.parse import unquote, urlsplit
 
 import yaml
@@ -88,6 +90,9 @@ PLACEHOLDER_RE = re.compile(
 ALLOWED_FIELDS = {
     "name", "description", "license", "compatibility", "metadata", "allowed-tools"
 }
+IGNORED_DIRECTORIES = {
+    ".git", ".venv", "__pycache__", ".pytest_cache", ".dart_tool", "build", ".idea", ".vscode",
+}
 
 
 class UniqueKeyLoader(yaml.SafeLoader):
@@ -120,9 +125,9 @@ UniqueKeyLoader.add_constructor(
 
 def _parse_frontmatter(content: str, path: Path) -> tuple[dict | None, str, list[str]]:
     lines = content.lstrip("\ufeff").splitlines(keepends=True)
-    if not lines or lines[0].strip() != "---":
+    if not lines or lines[0].rstrip() != "---":
         return None, "", [f"{path}: frontmatter deve começar na primeira linha"]
-    closing = next((i for i in range(1, len(lines)) if lines[i].strip() == "---"), None)
+    closing = next((i for i in range(1, len(lines)) if lines[i].rstrip() == "---"), None)
     if closing is None:
         return None, "", [f"{path}: frontmatter sem delimitador final ---"]
     try:
@@ -155,14 +160,27 @@ def validate_local_links(path: Path, root: Path) -> list[str]:
     """Check file targets in Markdown links; HTTP URLs and fragment-only links are external."""
     markdown = _without_fenced_code(path.read_text(encoding="utf-8"))
     targets = [*LINK_RE.findall(markdown), *REFERENCE_LINK_RE.findall(markdown)]
+    root = root.resolve()
+    directory = path.parent.resolve()
+    skills_root = root / "skills"
+    skill = None
+    if skills_root in directory.parents:
+        skill = skills_root / directory.relative_to(skills_root).parts[0]
     errors: list[str] = []
     for raw in targets:
         target = raw.strip("<>")
         parsed = urlsplit(target)
-        if parsed.scheme or parsed.netloc or not parsed.path:
+        if parsed.netloc and not parsed.scheme:
             continue
-        candidate = (path.parent / unquote(parsed.path)).resolve()
-        if not candidate.is_relative_to(root.resolve()) or not candidate.exists():
+        if skill is not None and (parsed.scheme == "file" or PureWindowsPath(unquote(target)).anchor):
+            errors.append(f"{path}: referência local deve ser relativa à pasta da skill: {target}")
+            continue
+        if parsed.scheme or not parsed.path:
+            continue
+        candidate = (directory / unquote(parsed.path)).resolve()
+        if skill is not None and not candidate.is_relative_to(skill):
+            errors.append(f"{path}: referência fora da pasta da skill: {target}")
+        elif not candidate.is_relative_to(root) or not candidate.exists():
             errors.append(f"{path}: referência local inexistente: {target}")
     return errors
 
@@ -187,11 +205,11 @@ def validate_skill(directory: Path, root: Path) -> list[str]:
     elif name != directory.name:
         errors.append(f"{path}: name '{name}' difere da pasta '{directory.name}'")
     description = metadata.get("description")
-    if not isinstance(description, str) or not 1 <= len(description.strip()) <= 1024:
+    if not isinstance(description, str) or not description.strip() or len(description) > 1024:
         errors.append(f"{path}: description deve ter 1–1024 caracteres")
     compatibility = metadata.get("compatibility")
-    if compatibility is not None and (
-        not isinstance(compatibility, str) or not 1 <= len(compatibility.strip()) <= 500
+    if "compatibility" in metadata and (
+        not isinstance(compatibility, str) or not compatibility.strip() or len(compatibility) > 500
     ):
         errors.append(f"{path}: compatibility deve ter 1–500 caracteres")
     for key in ("license", "allowed-tools"):
@@ -208,6 +226,13 @@ def validate_skill(directory: Path, root: Path) -> list[str]:
     return errors
 
 
+def _catalog_files(root: Path) -> Iterator[Path]:
+    for directory, subdirectories, files in os.walk(root):
+        subdirectories[:] = sorted(set(subdirectories) - IGNORED_DIRECTORIES)
+        for name in sorted(files):
+            yield Path(directory, name)
+
+
 def validate_repository(root: Path) -> list[str]:
     errors: list[str] = []
     root = root.resolve()
@@ -220,7 +245,9 @@ def validate_repository(root: Path) -> list[str]:
     skills_root = root / "skills"
     if not skills_root.is_dir():
         return [*errors, f"{skills_root}: diretório ausente"]
-    directories = [p for p in skills_root.iterdir() if p.is_dir()]
+    directories = sorted(
+        p for p in skills_root.iterdir() if p.name not in IGNORED_DIRECTORIES and p.is_dir()
+    )
     seen: dict[str, Path] = {}
     for directory in directories:
         folded = directory.name.casefold()
@@ -235,11 +262,11 @@ def validate_repository(root: Path) -> list[str]:
         errors.append(f"{skills_root / unexpected}: diretório de skill não catalogado")
     for directory in directories:
         errors.extend(validate_skill(directory, root))
-        for resource in directory.rglob("*"):
-            if resource.is_file() and resource.stat().st_size == 0:
-                errors.append(f"{resource}: arquivo auxiliar vazio")
-    markdown_files = [p for p in root.rglob("*.md") if ".git" not in p.parts]
-    for path in markdown_files:
+    for path in _catalog_files(root):
+        if path.is_relative_to(skills_root) and path.is_file() and path.stat().st_size == 0:
+            errors.append(f"{path}: arquivo auxiliar vazio")
+        if path.suffix.lower() != ".md":
+            continue
         content = _without_fenced_code(path.read_text(encoding="utf-8"))
         if PLACEHOLDER_RE.search(content):
             errors.append(f"{path}: marcador de conteúdo incompleto")
