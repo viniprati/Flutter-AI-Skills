@@ -46,4 +46,15 @@ python -m unittest discover -s tests -v
 
 O validador local checa a presença das 33 skills, YAML, nomes, limites, arquivos obrigatórios vazios, duplicatas, links relativos e marcadores evidentes de conteúdo incompleto. A [GitHub Action](../.github/workflows/validate-skills.yml) acrescenta o validador de referência `skills-ref`. Para uso manual do `skills-ref`, instale-o a partir do [subdiretório oficial no repositório agentskills/agentskills](https://github.com/agentskills/agentskills/tree/main/skills-ref) e rode `skills-ref validate skills/<nome>`; a CI usa um commit fixo para reproduzir o resultado. O pacote homônimo de terceiros no PyPI não é usado na CI.
 
+Para reproduzir as verificações dos exemplos Dart, use a versão de Flutter indicada no workflow e execute os comandos na mesma raiz.
+
+```sh
+flutter pub get --enforce-lockfile
+dart format --output=none --set-exit-if-changed skills
+flutter analyze --no-pub skills
+flutter test --no-pub skills
+```
+
+O [pubspec.yaml](../pubspec.yaml) reúne as dependências dos exemplos. A checagem de formato apenas aponta diferenças. Para corrigi-las, rode `dart format` com o caminho do arquivo. A suíte executa testes de unidade e de widget em ambiente local. Comportamentos em aparelhos e a seleção da skill por um agente exigem verificações próprias.
+
 Faça uma revisão de conteúdo além da automação: compare a descrição com skills vizinhas, simule os três pedidos de ativação, procure passos sem saída verificável e confira os limites de segurança e acessibilidade. Descreva resultados e testes não executados no pull request.

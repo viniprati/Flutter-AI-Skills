@@ -102,6 +102,8 @@ Para Claude Code, troque `.agents/skills` por `.claude/skills` nos comandos. Cop
 
 ## Pedidos de exemplo
 
+O guia de [primeiros passos](docs/getting-started.md) mostra como escolher uma skill para um problema concreto, descrever o comportamento esperado e conferir a entrega no aplicativo.
+
 No Codex CLI ou extensão IDE, selecione a skill com `/skills` ou mencione `$flutter-accessibility-audit`. Também é possível fazer um pedido natural se a skill estiver instalada e sua descrição corresponder à tarefa. Exemplos:
 
 > Utilize a skill flutter-accessibility-audit para revisar meu projeto e identificar problemas de acessibilidade para usuários idosos.
@@ -118,6 +120,6 @@ Um fluxo com várias skills pode pedir: “Use `flutter-accessibility-audit` par
 
 ## Qualidade, contribuição e licença
 
-O workflow de CI valida as 33 pastas, frontmatter, links locais e testes do validador, além de executar o `skills-ref` oficial. Esse resultado confirma formato e integridade do catálogo; os cenários de ativação documentados nas skills ainda precisam ser avaliados em sessões reais de agentes. Exemplos Dart exigem Flutter para análise e execução. Consulte [desenvolvimento de skills](docs/skill-development.md), [contribuição](CONTRIBUTING.md) e [segurança](SECURITY.md).
+A CI valida as 33 pastas, o frontmatter e os links locais, roda os testes do validador e confere o formato com o `skills-ref` oficial. Para os exemplos Dart, verifica a formatação, executa análise estática e roda testes de unidade e de widget. Os cenários de ativação documentados ainda precisam ser avaliados em sessões reais de agentes. Os comandos de validação estão no [guia de desenvolvimento](docs/skill-development.md#validação-local). Veja também [como contribuir](CONTRIBUTING.md) e a [política de segurança](SECURITY.md).
 
 Autor: **Vinicius Prati Machado**. Licença [MIT](LICENSE).

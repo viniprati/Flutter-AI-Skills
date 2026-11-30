@@ -4,7 +4,7 @@ O diretório `skills/` deste repositório é o catálogo de origem. Cada ferrame
 
 ## Obter o catálogo
 
-Depois da publicação do repositório, clone-o em uma pasta de trabalho:
+Para obter a biblioteca, execute o comando na pasta que contém o seu projeto Flutter.
 
 ```bash
 git clone https://github.com/viniprati/Flutter-AI-Skills.git flutter-ai-skills
@@ -21,7 +21,7 @@ cd meu-app
 mkdir -p .agents/skills
 cp -R ../flutter-ai-skills/skills/flutter-high-contrast .agents/skills/
 cp -R ../flutter-ai-skills/skills/flutter-testing .agents/skills/
-test -f .agents/skills/flutter-high-contrast/SKILL.md
+test -f .agents/skills/flutter-high-contrast/SKILL.md && test -f .agents/skills/flutter-testing/SKILL.md
 ```
 
 Equivalente no PowerShell, iniciado no diretório que contém os dois checkouts:
@@ -31,7 +31,8 @@ Set-Location .\meu-app
 New-Item -ItemType Directory -Force .agents\skills | Out-Null
 Copy-Item -LiteralPath ..\flutter-ai-skills\skills\flutter-high-contrast -Destination .agents\skills -Recurse
 Copy-Item -LiteralPath ..\flutter-ai-skills\skills\flutter-testing -Destination .agents\skills -Recurse
-Test-Path .agents\skills\flutter-high-contrast\SKILL.md
+Test-Path .agents\skills\flutter-high-contrast\SKILL.md -PathType Leaf
+Test-Path .agents\skills\flutter-testing\SKILL.md -PathType Leaf
 ```
 
 Abra o Codex dentro de `meu-app`. No Codex CLI/extensão IDE, consulte `/skills` ou mencione `$flutter-high-contrast` no pedido. O Codex também pode selecioná-la quando o pedido combinar com a descrição; se uma skill recém-copiada não aparecer, reinicie o Codex. O diretório `skills/` do catálogo, sozinho, não é um local de descoberta do projeto consumidor.
@@ -58,6 +59,17 @@ Test-Path .claude\skills\flutter-accessible-forms\SKILL.md
 
 Abra Claude Code no projeto e peça `/flutter-accessible-forms` ou descreva a tarefa. As regras de descoberta para sessões em nuvem e diretórios adicionais podem diferir das sessões locais; consulte a documentação do cliente antes de atribuir compatibilidade a esse ambiente.
 
+## Atualizar uma skill copiada
+
+Atualizar o clone do catálogo deixa a cópia instalada no aplicativo na revisão anterior. Na raiz de `meu-app`, compare as duas pastas antes de substituir arquivos. Para `flutter-high-contrast` no Codex, os comandos funcionam em Bash e PowerShell.
+
+```sh
+git -C ../flutter-ai-skills pull --ff-only
+git diff --no-index -- .agents/skills/flutter-high-contrast ../flutter-ai-skills/skills/flutter-high-contrast
+```
+
+O código de saída 1 do `git diff` indica diferenças. Se houver adaptações locais, integre as mudanças que quiser manter. Para adotar a versão do catálogo, repita a cópia da pasta selecionada com `cp -R` no Bash ou acrescente `-Force` ao `Copy-Item` no PowerShell. A cópia sobrescreve os arquivos de mesmo nome e preserva os que existem apenas no destino. Rode a comparação novamente para identificar arquivos antigos ou personalizações. Para Claude Code, use o destino `.claude/skills/`.
+
 ## Outros clientes Agent Skills
 
 O [padrão Agent Skills](https://agentskills.io/specification) define o conteúdo da pasta, mas não obriga todos os clientes a procurar no mesmo caminho. Identifique no manual do cliente seu diretório de skills e método de invocação, copie a pasta completa e confirme que ela aparece na lista do cliente. Não interprete a validação de `SKILL.md` como teste de descoberta ou de comportamento nessa ferramenta.
@@ -72,4 +84,4 @@ python scripts/validate_skills.py
 python -m unittest discover -s tests -v
 ```
 
-O CI também executa `skills-ref validate` para cada pasta. Para verificar código Dart em um projeto consumidor, rode `flutter pub get`, `flutter analyze` e os testes pertinentes dentro desse projeto, com a versão de Flutter adotada por ele. Nenhuma skill instala automaticamente o SDK, plugins ou credenciais.
+A CI também executa `skills-ref validate` para cada pasta. Para verificar os exemplos Dart na biblioteca, siga o [guia de desenvolvimento](skill-development.md#validação-local). Para verificar código adaptado a um aplicativo, rode `flutter pub get`, `flutter analyze` e os testes pertinentes na raiz desse aplicativo com a versão de Flutter adotada por ele.

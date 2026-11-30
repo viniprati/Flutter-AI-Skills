@@ -87,6 +87,8 @@ test -f .agents/skills/flutter-accessibility-audit/SKILL.md
 
 For Claude Code, replace `.agents/skills` with `.claude/skills`. See the [installation guide](docs/installation.md) for PowerShell, user-level paths, clone instructions, and verification. A clone in an arbitrary directory does **not** make the skills available automatically. The [Codex skill documentation](https://learn.chatgpt.com/docs/build-skills) and [Claude Code skill documentation](https://code.claude.com/docs/en/skills) define their current local discovery paths.
 
+The [getting started guide (Portuguese)](docs/getting-started.md) walks through choosing a skill, defining the expected behavior, and checking the result in your app.
+
 In Codex CLI or its IDE extension, use `/skills` or mention `$flutter-accessibility-audit`. In Claude Code, invoke `/flutter-accessibility-audit`. Examples of natural requests:
 
 > Use flutter-accessibility-audit to review my app for accessibility barriers affecting older users.
@@ -103,6 +105,6 @@ For a combined workflow: “Use flutter-accessibility-audit to find barriers, fl
 
 ## Quality and participation
 
-CI checks the 33 folders, YAML frontmatter, local links, validator tests, and official `skills-ref` format validation. These checks establish catalog integrity, not real agent behavior. Each skill records direct, indirect, and negative activation scenarios as **test specifications that have not yet been run with an agent**. Executable Dart examples require a Flutter SDK for analysis and tests. Read the [development guide](docs/skill-development.md), [contribution guide](CONTRIBUTING.md), and [security policy](SECURITY.md).
+CI checks the 33 skill folders, YAML frontmatter, and local links, runs the validator tests, and verifies format with the official `skills-ref` tool. For the Dart examples, it checks formatting, runs static analysis, and runs unit and widget tests. Each skill's direct, indirect, and negative activation scenarios still need evaluation in an agent session. The [development guide (Portuguese)](docs/skill-development.md#validação-local) lists the local validation commands. See also the [contribution guide](CONTRIBUTING.md) and [security policy](SECURITY.md).
 
 Author: **Vinicius Prati Machado**. [MIT license](LICENSE).
