@@ -1,0 +1,16 @@
+name: flutter_ai_skills_examples
+description: Ambiente de testes dos exemplos distribuídos nas skills.
+publish_to: none
+
+environment:
+  sdk: ^3.13.0
+  flutter: '>=3.47.0'
+
+dev_dependencies:
+  flutter:
+    sdk: flutter
+  flutter_test:
+    sdk: flutter
+  http: ^1.2.0
+  material_ui: ^1.0.0
+  shared_preferences: ^2.3.0

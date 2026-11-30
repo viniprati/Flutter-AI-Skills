@@ -6,6 +6,7 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 .dart_tool/
+.flutter-plugins-dependencies
 build/
 .idea/
 .vscode/

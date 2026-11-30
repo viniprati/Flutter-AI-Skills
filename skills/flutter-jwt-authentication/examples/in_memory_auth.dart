@@ -68,9 +68,8 @@ class InMemoryAuth {
       final streamed = await _client
           .send(request)
           .timeout(const Duration(seconds: 10));
-      return await http.Response.fromStream(
-        streamed,
-      ).timeout(const Duration(seconds: 10));
+      return await http.Response.fromStream(streamed)
+          .timeout(const Duration(seconds: 10));
     } on TimeoutException {
       throw const AuthFailure(AuthFailureKind.timeout);
     } on Exception {
