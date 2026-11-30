@@ -1,28 +1,30 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() => runApp(const HighContrastDemo());
 
 ThemeData contrastTheme(bool enabled) {
   const darkBlue = Color(0xFF003366);
-  final scheme = ColorScheme.fromSeed(
-    seedColor: enabled ? darkBlue : const Color(0xFF386641),
-  ).copyWith(
-    primary: enabled ? darkBlue : const Color(0xFF386641),
-    onPrimary: Colors.white,
-    surface: Colors.white,
-    onSurface: enabled ? Colors.black : const Color(0xFF202020),
-    outline: enabled ? Colors.black : const Color(0xFF666666),
-  );
+  final scheme =
+      ColorScheme.fromSeed(
+        seedColor: enabled ? darkBlue : const Color(0xFF386641),
+      ).copyWith(
+        primary: enabled ? darkBlue : const Color(0xFF386641),
+        onPrimary: Colors.white,
+        surface: Colors.white,
+        onSurface: enabled ? Colors.black : const Color(0xFF202020),
+        outline: enabled ? Colors.black : const Color(0xFF666666),
+      );
   return ThemeData(
     useMaterial3: true,
     colorScheme: scheme,
     scaffoldBackgroundColor: scheme.surface,
-    inputDecorationTheme: InputDecorationTheme(
+    inputDecorationTheme: InputDecorationThemeData(
       floatingLabelBehavior: FloatingLabelBehavior.always,
       border: OutlineInputBorder(borderSide: BorderSide(color: scheme.outline)),
-      enabledBorder:
-          OutlineInputBorder(borderSide: BorderSide(color: scheme.outline)),
+      enabledBorder: OutlineInputBorder(
+        borderSide: BorderSide(color: scheme.outline),
+      ),
       focusedBorder: OutlineInputBorder(
         borderSide: BorderSide(color: scheme.primary, width: 2),
       ),
@@ -62,7 +64,10 @@ class _HighContrastDemoState extends State<HighContrastDemo> {
       });
     } catch (_) {
       if (!mounted) return;
-      setState(() => _message = 'Não foi possível abrir a preferência. Tente novamente.');
+      setState(
+        () =>
+            _message = 'Não foi possível abrir a preferência. Tente novamente.',
+      );
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -79,8 +84,10 @@ class _HighContrastDemoState extends State<HighContrastDemo> {
       if (mounted) setState(() => _enabled = next);
     } catch (_) {
       if (mounted) {
-        setState(() => _message =
-            'Não foi possível salvar. O contraste anterior foi mantido.');
+        setState(
+          () => _message =
+              'Não foi possível salvar. O contraste anterior foi mantido.',
+        );
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -89,31 +96,31 @@ class _HighContrastDemoState extends State<HighContrastDemo> {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-        theme: contrastTheme(_enabled),
-        home: Scaffold(
-          appBar: AppBar(title: const Text('Preferências de leitura')),
-          body: SafeArea(
-            child: ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
-                SwitchListTile(
-                  title: const Text('Alto contraste'),
-                  value: _enabled,
-                  onChanged: _ready && !_busy ? _save : null,
-                ),
-                if (!_ready && !_busy)
-                  TextButton(
-                    onPressed: _load,
-                    child: const Text('Tentar novamente'),
-                  ),
-                if (_message != null)
-                  Semantics(liveRegion: true, child: Text(_message!)),
-                const Text('Leia as informações com conforto.'),
-                const SizedBox(height: 16),
-                const TextField(decoration: InputDecoration(labelText: 'Código')),
-              ],
+    theme: contrastTheme(_enabled),
+    home: Scaffold(
+      appBar: AppBar(title: const Text('Preferências de leitura')),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            SwitchListTile(
+              title: const Text('Alto contraste'),
+              value: _enabled,
+              onChanged: _ready && !_busy ? _save : null,
             ),
-          ),
+            if (!_ready && !_busy)
+              TextButton(
+                onPressed: _load,
+                child: const Text('Tentar novamente'),
+              ),
+            if (_message != null)
+              Semantics(liveRegion: true, child: Text(_message!)),
+            const Text('Leia as informações com conforto.'),
+            const SizedBox(height: 16),
+            const TextField(decoration: InputDecoration(labelText: 'Código')),
+          ],
         ),
-      );
+      ),
+    ),
+  );
 }

@@ -33,7 +33,7 @@ Leia como `MediaQuery.textScalerOf(context)` chega ao app, `TextTheme`, overlays
 
 Escolha passos compreensíveis e limites documentados. Mantenha ícones e alvos de toque acessíveis. Avalie também gráficos, chips, mensagens de erro e diálogos fora da tela principal.
 
-O [exemplo de escala e controles](examples/adaptive_fonts_demo.dart) é um `main.dart` executável que preserva a curva do sistema. Depende somente do SDK Flutter com `material.dart`; copie para `lib/main.dart` de um projeto Flutter de teste. Ele mantém o fator adicional apenas durante a sessão.
+Para experimentar os controles em um projeto Flutter 3.47 ou superior, execute `flutter pub add material_ui` e copie o [exemplo de escala e controles](examples/adaptive_fonts_demo.dart) para `lib/main.dart`. O fator adicional vale durante a sessão. Em projetos com um SDK anterior, adapte o exemplo ao import de Material já usado pelo aplicativo.
 
 ## Erros comuns
 
@@ -49,7 +49,7 @@ Não esconda aviso, confirmação ou campo obrigatório sob texto aumentado. Gua
 
 Em widget tests, simule escalas de sistema distintas, confirme que “restaurar” preserva cada uma e verifique 100% e 200% em larguras compacta/ampla e diálogos. Verifique overflow, foco e rolagem com teclado aberto; faça percurso manual no dispositivo disponível.
 
-Para o exemplo, execute `flutter analyze` e `flutter run` no projeto de teste e abra o diálogo após chegar a 200%. O exemplo não foi compilado neste repositório porque Flutter/Dart não estão instalados no ambiente de criação.
+O [teste do diálogo e dos controles](examples/adaptive_fonts_demo_test.dart) aumenta o texto até 200%, abre o diálogo e restaura a escala do aparelho. Ao adaptar o exemplo, mantenha o teste junto ao arquivo que ele importa e execute-o com `flutter test`. No aplicativo, confira também se todo o conteúdo continua alcançável com a maior escala.
 
 ## Critérios de aceitação
 

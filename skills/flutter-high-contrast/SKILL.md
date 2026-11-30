@@ -33,7 +33,7 @@ Inventarie `ThemeData`, `ColorScheme`, `ThemeExtension`, fundos reais, imagens, 
 
 Teste contraste da combinação usada por cada componente, não só de uma tabela de cores. Mantenha tema sincronizado em rotas e overlays. Não altere regras de negócio para construir o tema.
 
-O [exemplo de tema persistido](examples/high_contrast_demo.dart) é um `main.dart` executável. Requer o SDK Flutter e `shared_preferences` (`flutter pub add shared_preferences`); copie para `lib/main.dart` de um projeto de teste. Ele demonstra troca centralizada de tema, restauração e falha de gravação, mas não comprova contraste de todas as telas de outro app.
+Para experimentar o [exemplo de tema persistido](examples/high_contrast_demo.dart) em um projeto Flutter 3.47 ou superior, execute `flutter pub add material_ui shared_preferences` e copie o arquivo para `lib/main.dart`. Ele demonstra troca de tema, restauração da preferência e recuperação de falhas de gravação. Em projetos com um SDK anterior, adapte o exemplo ao import de Material já usado pelo aplicativo.
 
 ## Erros comuns
 
@@ -49,7 +49,7 @@ Não use apenas vermelho/verde para erro/sucesso; mantenha foco perceptível e a
 
 Teste pares de luminância nos dois temas, persistência após reinício e falha de gravação. Faça widget tests de telas representativas com 200% de texto e teste manual em dispositivo/monitor com diferentes condições de luz. Testes de paleta não certificam toda a interface.
 
-Para o exemplo, execute `flutter analyze`, `flutter run` e reinicie o aplicativo para conferir a preferência. O exemplo não foi compilado neste repositório porque Flutter/Dart não estão instalados no ambiente de criação.
+Para verificar a persistência no projeto de teste, execute `flutter analyze` e `flutter run`, alterne o contraste, encerre o aplicativo e abra-o novamente. Confira se o controle e o tema recuperam a última escolha.
 
 ## Critérios de aceitação
 
