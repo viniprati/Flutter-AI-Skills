@@ -7,6 +7,7 @@ enum AuthFailureKind {
   invalidCredentials,
   rateLimited,
   expired,
+  sessionChanged,
   forbidden,
   timeout,
   transport,
@@ -23,21 +24,24 @@ class AuthFailure implements Exception {
 /// Exemplo para uma API com login Bearer; não persiste nem valida o JWT localmente.
 class InMemoryAuth {
   InMemoryAuth({required http.Client client, required Uri baseUri})
-      : _client = client,
-        _baseUri = baseUri.toString().endsWith('/')
-            ? baseUri
-            : Uri.parse('$baseUri/') {
+    : _client = client,
+      _baseUri = baseUri.toString().endsWith('/')
+          ? baseUri
+          : Uri.parse('$baseUri/') {
     if (_baseUri.scheme != 'https' ||
         _baseUri.host.isEmpty ||
         _baseUri.userInfo.isNotEmpty ||
         _baseUri.hasQuery ||
         _baseUri.hasFragment) {
-      throw ArgumentError.value(baseUri, 'baseUri', 'Use uma URL HTTPS base.');
+      throw ArgumentError(
+        'baseUri deve ser HTTPS e não pode incluir credenciais, consulta ou fragmento.',
+      );
     }
   }
 
   final http.Client _client;
   final Uri _baseUri;
+  int _sessionVersion = 0;
   String? _accessToken;
   DateTime? _expiresAt;
 
@@ -47,19 +51,26 @@ class InMemoryAuth {
       DateTime.now().isBefore(_expiresAt!);
 
   void logout() {
+    _sessionVersion++;
     _accessToken = null;
     _expiresAt = null;
+  }
+
+  void _ensureCurrentSession(int version) {
+    if (version != _sessionVersion) {
+      throw const AuthFailure(AuthFailureKind.sessionChanged);
+    }
   }
 
   Future<http.Response> _send(http.Request request) async {
     request.followRedirects = false;
     try {
-      final streamed = await _client.send(request).timeout(
-        const Duration(seconds: 10),
-      );
-      return await http.Response.fromStream(streamed).timeout(
-        const Duration(seconds: 10),
-      );
+      final streamed = await _client
+          .send(request)
+          .timeout(const Duration(seconds: 10));
+      return await http.Response.fromStream(
+        streamed,
+      ).timeout(const Duration(seconds: 10));
     } on TimeoutException {
       throw const AuthFailure(AuthFailureKind.timeout);
     } on Exception {
@@ -69,6 +80,7 @@ class InMemoryAuth {
 
   Future<void> login(String username, String password) async {
     logout();
+    final version = _sessionVersion;
     final request = http.Request('POST', _baseUri.resolve('v1/auth/login'));
     request.headers.addAll({
       'accept': 'application/json',
@@ -76,6 +88,7 @@ class InMemoryAuth {
     });
     request.body = jsonEncode({'username': username, 'password': password});
     final response = await _send(request);
+    _ensureCurrentSession(version);
 
     if (response.statusCode == 401) {
       throw const AuthFailure(AuthFailureKind.invalidCredentials);
@@ -110,15 +123,17 @@ class InMemoryAuth {
 
   Future<http.Response> readProfile() async {
     if (!isAuthenticated) {
-      logout();
+      if (_accessToken != null) logout();
       throw const AuthFailure(AuthFailureKind.expired);
     }
+    final version = _sessionVersion;
     final request = http.Request('GET', _baseUri.resolve('v1/me'));
     request.headers.addAll({
       'accept': 'application/json',
       'authorization': 'Bearer $_accessToken',
     });
     final response = await _send(request);
+    _ensureCurrentSession(version);
     if (response.statusCode == 401) {
       logout();
       throw const AuthFailure(AuthFailureKind.expired);

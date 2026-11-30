@@ -21,7 +21,7 @@ Gerencie uma sessão JWT de acordo com o contrato da API e impeça que a interfa
 2. Mantenha `accessToken` em memória quando não for necessária retomada. Se persistência for requisito, escolha armazenamento seguro adequado às plataformas e avalie o risco de Web; nunca use `shared_preferences` para senha, access token ou refresh token.
 3. Injete `Authorization: Bearer ...` somente nas rotas previstas. Não inclua token em URL, analytics, mensagem de erro, captura de tela de diagnóstico ou log.
 4. Compare expiração com margem curta e coordene refresh em uma única operação para evitar várias renovações paralelas. Se não há refresh, leve o usuário ao login preservando rascunhos permitidos.
-5. Ao receber `401`, limpe ou renove sessão conforme contrato; `403` significa acesso negado, não necessariamente sessão vencida. Faça logout limpar estado em memória, armazenamento seguro e caches privados; chame revogação no servidor quando disponível.
+5. Associe cada requisição à sessão que a iniciou. Descarte respostas de login ou perfil que chegarem após logout ou troca de conta. Um `401` da sessão atual pode exigir limpeza ou renovação conforme o contrato. Um `403` indica acesso negado. No logout, limpe o estado em memória, o armazenamento seguro e os caches privados. Chame a revogação no servidor quando disponível.
 6. Proteja navegação por estado autenticado, mas exija que o backend valide assinatura, expiração e autorização por recurso/usuário em cada operação.
 
 Adapte [o fluxo mínimo em Dart](examples/in_memory_auth.dart) e [o teste com `MockClient`](examples/in_memory_auth_test.dart) quando a API fornecer `POST v1/auth/login` com `tokenType`, `accessToken` e `expiresIn` (segundos), e `GET v1/me` autenticado. Dependências: `http` e `flutter_test` (SDK Flutter). A URL base e o cliente são injetados; o chamador fecha o cliente. O exemplo mantém token apenas em memória, rejeita redirecionamentos e não implementa refresh, persistência, autorização no servidor nem login offline.
@@ -35,7 +35,7 @@ Adapte [o fluxo mínimo em Dart](examples/in_memory_auth.dart) e [o teste com `M
 
 ## Validação e critérios de aceitação
 
-- Teste login válido/inválido, resposta malformada, timeout, `401`, `403`, expiração, refresh concorrente e logout/reabertura. Verifique redaction de logs.
+- Teste login válido/inválido, resposta malformada, timeout, `401`, `403`, expiração, refresh concorrente e logout/reabertura. Atrase a resposta de um login até depois do logout e confirme que a sessão continua encerrada. Após trocar de conta, confira que um perfil ou `401` atrasado da conta anterior é descartado. Verifique a remoção de segredos dos logs.
 - Em integração controlada, confirme autorização do servidor: outro usuário não pode acessar recurso só por trocar ID na URL.
 - Aceite quando token tem ciclo de vida explícito, armazenamento condiz com risco e nenhuma permissão depende apenas da lógica Flutter.
 

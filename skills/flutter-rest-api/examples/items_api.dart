@@ -36,7 +36,10 @@ class CatalogItem {
         value['label'] is! String) {
       throw const ApiFailure(ApiFailureKind.malformedResponse);
     }
-    return CatalogItem(id: value['id'] as String, label: value['label'] as String);
+    return CatalogItem(
+      id: value['id'] as String,
+      label: value['label'] as String,
+    );
   }
 }
 
@@ -50,16 +53,18 @@ class CatalogPage {
 /// Recebe o cliente do chamador; não assume a propriedade de seu ciclo de vida.
 class ItemsApi {
   ItemsApi({required http.Client client, required Uri baseUri})
-      : _client = client,
-        _baseUri = baseUri.toString().endsWith('/')
-            ? baseUri
-            : Uri.parse('$baseUri/') {
+    : _client = client,
+      _baseUri = baseUri.toString().endsWith('/')
+          ? baseUri
+          : Uri.parse('$baseUri/') {
     if (_baseUri.scheme != 'https' ||
         _baseUri.host.isEmpty ||
         _baseUri.userInfo.isNotEmpty ||
         _baseUri.hasQuery ||
         _baseUri.hasFragment) {
-      throw ArgumentError.value(baseUri, 'baseUri', 'Use uma URL HTTPS base.');
+      throw ArgumentError(
+        'baseUri deve ser HTTPS e não pode incluir credenciais, consulta ou fragmento.',
+      );
     }
   }
 
@@ -68,16 +73,15 @@ class ItemsApi {
 
   Future<CatalogPage> fetchPage(int page) async {
     if (page < 1) throw ArgumentError.value(page, 'page');
-    final uri = _baseUri.resolve('v1/items').replace(
-      queryParameters: {'page': '$page'},
-    );
+    final uri = _baseUri
+        .resolve('v1/items')
+        .replace(queryParameters: {'page': '$page'});
 
     final http.Response response;
     try {
-      response = await _client.get(
-        uri,
-        headers: {'accept': 'application/json'},
-      ).timeout(const Duration(seconds: 10));
+      response = await _client
+          .get(uri, headers: {'accept': 'application/json'})
+          .timeout(const Duration(seconds: 10));
     } on TimeoutException {
       throw const ApiFailure(ApiFailureKind.timeout);
     } on Exception {
@@ -105,7 +109,9 @@ class ItemsApi {
     } on FormatException {
       throw const ApiFailure(ApiFailureKind.malformedResponse);
     }
-    if (decoded is! Map<String, dynamic> || decoded['data'] is! List) {
+    if (decoded is! Map<String, dynamic> ||
+        decoded['data'] is! List ||
+        !decoded.containsKey('nextPage')) {
       throw const ApiFailure(ApiFailureKind.malformedResponse);
     }
     final rows = decoded['data'] as List<dynamic>;

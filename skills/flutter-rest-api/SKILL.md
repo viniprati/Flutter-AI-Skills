@@ -24,7 +24,7 @@ Concentre transporte HTTP e contratos em uma camada testável, mantendo widgets 
 5. Para mutações, defina chave idempotente ou revisão/`ETag` quando o servidor suportar. Após timeout, descubra se a operação foi aplicada antes de repetir; limite retries com backoff somente para chamadas seguras.
 6. Exponha métodos tipados à camada de estado e descarte o cliente criado pelo repositório no ciclo de vida correto. Mantenha token fora de URL, logs e mensagens.
 
-Para um contrato de página `{ "data": [{ "id": ..., "label": ... }], "nextPage": número ou null }`, adapte [o cliente Dart](examples/items_api.dart) e [seu teste com `MockClient`](examples/items_api_test.dart). Dependências: `http` e `flutter_test` (SDK Flutter). O chamador injeta e fecha o `http.Client`; o exemplo usa apenas HTTPS e não contém endpoint real. Ajuste nomes de campos e status ao contrato da sua API.
+Adapte [o cliente Dart](examples/items_api.dart) e [seu teste com `MockClient`](examples/items_api_test.dart) para APIs que retornam `data` com itens `{ "id": ..., "label": ... }` e exigem `nextPage` em todas as páginas. Um inteiro maior que a página atual indica a próxima, e `null` encerra a lista. A ausência do campo indica resposta malformada nesse contrato. O exemplo exige uma URL base HTTPS e usa `http` e `flutter_test` (SDK Flutter). O chamador injeta e fecha o `http.Client`.
 
 ## Práticas e problemas comuns
 
